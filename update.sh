@@ -90,3 +90,12 @@ if [[ "$bootstrap_url" != "$current_bootstrap_url" ]]; then
 fi
 
 echo "minecraft: updated to core $core_version / bootstrap $bootstrap_version"
+
+if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
+  {
+    echo "previous=$current_core_version"
+    echo "version=$core_version"
+    echo "manifest=$core_manifest_url"
+    echo "bootstrap=$bootstrap_version"
+  } >> "$GITHUB_OUTPUT"
+fi

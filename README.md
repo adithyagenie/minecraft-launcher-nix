@@ -3,16 +3,13 @@
 Run the official Minecraft Launcher on `x86_64-linux` with Nix flakes enabled.
 The default package is `minecraft-launcher`.
 
-The binaries are built with Github Actions and are provided from Cachix. Updates are done on a weekly basis.
-
-## Run with Cachix - Pre-Built Binaries
+## Run
 
 ```sh
-cachix use adithyagenie-mc
 nix run github:adithyagenie/minecraft-launcher-nix
 ```
 
-### For flakes
+## For flakes
 
 Merge this example into your `flake.nix`, replacing `my-machine` with your host name.
 
@@ -27,14 +24,6 @@ Merge this example into your `flake.nix`, replacing `my-machine` with your host 
           environment.systemPackages = [
             minecraft.packages.${pkgs.stdenv.hostPlatform.system}.minecraft-launcher
           ];
-
-          # Optional Cachix settings
-          nix.settings = {
-            extra-substituters = [ "https://adithyagenie-mc.cachix.org" ];
-            extra-trusted-public-keys = [
-              "adithyagenie-mc.cachix.org-1:zl1aHU7gW1rvoKeW3Fvy/H14QWSJQ/DC6oF5eRP0WBc="
-            ];
-          };
         })
       ];
     };
@@ -67,6 +56,8 @@ launcher’s browser subprocesses can find it. It disables the launcher’s
 self-updater so Nix manages the installed version.
 
 ### Updates
+
+GitHub Actions checks for launcher updates every Monday and commits any changes.
 
 From the repository root, run the updater with network access.
 

@@ -1,13 +1,6 @@
 {
   description = "Minecraft Launcher package";
 
-  nixConfig = {
-    extra-substituters = [ "https://adithyagenie-mc.cachix.org" ];
-    extra-trusted-public-keys = [
-      "adithyagenie-mc.cachix.org-1:zl1aHU7gW1rvoKeW3Fvy/H14QWSJQ/DC6oF5eRP0WBc="
-    ];
-  };
-
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
   outputs = { self, nixpkgs }:

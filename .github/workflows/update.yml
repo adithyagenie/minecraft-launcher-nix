@@ -12,18 +12,19 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-    outputs:
-      revision: ${{ steps.commit.outputs.revision }}
     steps:
       - uses: actions/checkout@v7
         with:
           ref: master
-      - uses: cachix/install-nix-action@v31
-        with:
-          nix_path: nixpkgs=channel:nixos-26.11
-      - run: ./update.sh
+      - uses: DeterminateSystems/nix-installer-action@v21
+      - id: launcher
+        run: bash ./update.sh
       - name: Commit launcher updates
-        id: commit
+        env:
+          PREVIOUS: ${{ steps.launcher.outputs.previous }}
+          VERSION: ${{ steps.launcher.outputs.version }}
+          MANIFEST: ${{ steps.launcher.outputs.manifest }}
+          BOOTSTRAP: ${{ steps.launcher.outputs.bootstrap }}
         run: |
           set -euo pipefail
           if git diff --quiet -- package.nix; then
@@ -32,16 +33,9 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add package.nix
-          git commit -m 'Update Minecraft Launcher'
+          subject="update: $PREVIOUS -> $VERSION"
+          if [[ "$PREVIOUS" == "$VERSION" ]]; then
+            subject="update: refresh launcher files for $VERSION"
+          fi
+          git commit -m "$subject" -m "Core manifest: $MANIFEST" -m "Bootstrap: $BOOTSTRAP"
           git push origin HEAD:master
-          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-
-  # Pushes made with GITHUB_TOKEN do not trigger the push workflow.
-  publish:
-    needs: update
-    if: needs.update.outputs.revision != ''
-    uses: ./.github/workflows/build.yml
-    with:
-      revision: ${{ needs.update.outputs.revision }}
-    secrets:
-      CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
