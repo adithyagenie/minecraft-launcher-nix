@@ -36,11 +36,17 @@ Merge this example into your `flake.nix`, replacing `my-machine` with your host 
 > choose a custom game directory. The wrapper replaces matching files in `~/.minecraft/launcher`
 > with symlinks and sets a Nix Java runtime for profiles without a custom Java path.
 
+### Why this flake exists
+
+nixpkgs-25.05 [marked the Minecraft launcher as broken](https://github.com/NixOS/nixpkgs/pull/299645)
+after users reported that [the client no longer worked on NixOS](https://github.com/NixOS/nixpkgs/issues/179323).
+This flake packages Mojang’s official launcher with the fixes it needs to run on NixOS.
+
 ### LLM-Generated Code
 
 Much of the code here is written by LLM. While I do have a high-level understanding of what's written, I'm not familiar with the nitpicks in it.
 
-If any issue is present, please create an issue.
+If any bugs are present, please open an issue.
 
 <details>
 <summary>How it works and how to update</summary>
