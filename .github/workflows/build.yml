@@ -1,0 +1,41 @@
+name: Build and publish Minecraft Launcher
+
+on:
+  push:
+    branches: [master]
+  workflow_call:
+    inputs:
+      revision:
+        required: true
+        type: string
+    secrets:
+      CACHIX_AUTH_TOKEN:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    concurrency: minecraft-launcher-publish
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.revision || github.sha }}
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v31
+      - uses: cachix/cachix-action@v17
+        with:
+          name: adithyagenie-mc
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          skipPush: true
+      - name: Build launcher
+        run: nix build .#minecraft-launcher --no-update-lock-file --print-out-paths
+      - name: Publish and pin the runtime closure
+        env:
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+        run: |
+          set -euo pipefail
+          cachix push -j1 adithyagenie-mc ./result
+          cachix pin adithyagenie-mc minecraft-launcher ./result --keep-revisions 1
